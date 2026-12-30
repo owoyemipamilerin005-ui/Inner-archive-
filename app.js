@@ -181,7 +181,7 @@ function vPrivacy(){const s=settings(),upd=p=>put({...settings(),...p}),hid=s.hi
   panel('You',null,h('form',{onsubmit:e=>{e.preventDefault();upd({name:nameI.value.trim(),currency:cur.value.trim()||'₦',theme:themeI.value})}},h('label',null,'Name in greetings',nameI),h('label',null,'Currency symbol',cur),h('label',null,'Colour theme',themeI),h('button',{class:'primary'},'Save'))),
   panel('Dashboard cards',null,['Top three','Priorities','Monthly goals','Habits','Goals','Savings','Study','Reminders','Reflection'].map(k=>check(k,!hid.includes(k),toggle(k)))),
   panel('Areas shown',null,AREAS.map(([id,n])=>check(n,!hid.includes(id),toggle(id)))),
-  panel('Your data',null,h('p',{class:'mute'},'Records are stored in your own Supabase database and only your signed-in account can read them.'),
+  panel('Your data',null,h('p',{class:'mute'},'Records are stored in your own Supabase database and only your signed-in account can read them. App version '+VERSION+'.'),
    h('div',{class:'actions'},h('button',{onclick:exportData},'Export everything')),h('label',null,'Import an exported file',h('input',{type:'file',accept:'.json,application/json',onchange:e=>importData(e.target.files[0])})),h('p',{id:'exportMsg',class:'mute'}),
    h('h3',null,'Delete all Archive data'),conf,h('div',{class:'actions'},h('button',{onclick:async e=>{if(conf.value!=='DELETE'){e.target.textContent='Type DELETE above first';return}e.target.disabled=true;e.target.textContent='Deleting…';const ids=Object.keys(DB);for(let i=0;i<ids.length;i+=5)await Promise.all(ids.slice(i,i+5).map(drop));if(saveError){e.target.disabled=false;e.target.textContent='Try again';return}location.hash='today'}},'Delete all data')),
    h('h3',null,'Delete account and data'),h('p',{class:'mute'},'Type DELETE in the box above. This cannot be undone.'),h('div',{class:'actions'},h('button',{onclick:async e=>{if(conf.value!=='DELETE'){e.target.textContent='Type DELETE above first';return}const{error}=await sb.rpc('delete_my_account');if(error){e.target.textContent='Failed. Try again';return}await sb.auth.signOut({scope:'local'});location.reload()}},'Delete my account'),h('button',{class:'ghost',onclick:signOut},'Sign out')))]}
@@ -275,7 +275,8 @@ function enter(){entered=true;const link=([k,l])=>h('a',{href:'#'+k,'data-nav':k
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(link)));
  render()}
 /* ---------- sign-in and storage ---------- */
-function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'})))}
+const VERSION='3';
+function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
 function signInScreen(){
