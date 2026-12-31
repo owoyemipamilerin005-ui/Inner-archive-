@@ -1,5 +1,5 @@
 // Caches the app's own files so it opens without a connection. Personal records are never cached.
-const CACHE='inner-archive-v9';
+const CACHE='inner-archive-v10';
 const FILES=['./','index.html','styles.css','app.js','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES);await c.add(LIB).catch(()=>{})}));self.skipWaiting()});

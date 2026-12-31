@@ -316,14 +316,13 @@ function mood(launch){const v=all('vision').filter(x=>Number(x.year)===planYear(
 function lockScreen(L,left){const s=settings(),im=all('vision').map(visImg).find(Boolean),due=dueTasks().length;
  const unlock=()=>{locked=false;pAnim=false;render()};let y0=null;
  const el=h('div',{class:'screen lock',onpointerdown:e=>{y0=e.clientY},onpointerup:e=>{if(y0!=null&&y0-e.clientY>60)unlock();y0=null}},
-  h('div',{class:'sbar'},h('span',null,'Lagos'),h('span',null,'🔒')),
   h('div',{class:'lockmid'},h('small',{class:'lkdate'},new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),h('b',{class:'bigclock'},clock()),h('p',{class:'lkquote'},'“'+(s.quote||'Bloom where you are planted')+'”')),
   h('div',{class:'lknotes'},
    h('div',{class:'lknote'},h('span',null,'🎮'),h('div',null,h('b',null,'Level '+L.lvl+' · '+L.title),h('small',null,L.xp+' XP'))),
    h('div',{class:'lknote'},h('span',null,'🔥'),h('div',null,h('b',null,left?left+(left===1?' habit':' habits')+' left today':'All habits done today'),h('small',null,due?due+(due===1?' task needs':' tasks need')+' you today':'Nothing urgent today')))),
   h('button',{class:'unlock',onclick:unlock,'aria-label':'Tap to open'},h('span',{class:'bounce'},'🌸'),h('small',null,'Tap to open')));
  if(im)el.style.backgroundImage=`linear-gradient(#0006,#000b),url("${im}")`;
- return h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),el))}
+ return h('div',{class:'phonestage'},h('div',{class:'phone'},el))}
 function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbody'),st=old?old.scrollTop:0,hb=all('habit'),left=hb.filter(x=>!x.log?.[today()]).length;
  const launch=k=>{pApp=k;pAnim=true;render()},home=()=>{pApp=null;pAnim=false;render()};
  const badge={goals:dueTasks().length,habits:left,wish:all('want').filter(x=>!x.bought).length};
@@ -337,7 +336,7 @@ function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbo
   mood(launch),
   h('div',{class:'igrid'},['goals','vision','bank','notes','wish','habits','calendar','settings'].map(k=>ico(k)),h('button',{class:'ico',onclick:()=>{location.hash='#today'},'aria-label':'Full Archive'},h('span',{class:'igw'},h('span',{class:'ig',style:'background:var(--card);border:2px solid var(--line)'},'🗄️')),h('small',null,'Archive'))),
   h('div',{class:'dock'},['life','goals','bank','notes'].map(k=>ico(k,false))));
- const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),h('div',{class:'screen'},h('div',{class:'sbar'},h('span',null,h('b',{class:'clock'},clock()),' · Lagos'),h('span',null,h('button',{class:'lk','aria-label':'Lock phone',onclick:()=>{locked=true;pApp=null;render()}},'🔒'),' 🔋 '+pct+'%')),body,h('button',{class:'homebar','aria-label':'Home',onclick:home}))));
+ const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('div',{class:'screen'},h('div',{class:'sbar'},h('span',{class:'mute'},new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),h('button',{class:'lk','aria-label':'Lock screen',onclick:()=>{locked=true;pApp=null;render()}},'🔒 Lock')),body)));
  if(st)requestAnimationFrame(()=>{const b=document.querySelector('.appbody');if(b)b.scrollTop=st});
  try{const k='ia-level',p=Number(localStorage.getItem(k)||0);if(L.lvl>p){localStorage.setItem(k,L.lvl);if(p)setTimeout(()=>{celebrate();const t=$('#toast');if(t)t.textContent='Level up! You are now level '+L.lvl+' 🎉'},300)}}catch{}
  return e}
@@ -364,7 +363,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='9';
+const VERSION='10';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
