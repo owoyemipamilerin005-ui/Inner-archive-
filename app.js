@@ -189,10 +189,10 @@ function vPrivacy(){const s=settings(),upd=p=>put({...settings(),...p}),hid=s.hi
  const check=(label,on,fn)=>h('label',{class:'check'},h('input',{type:'checkbox',checked:on,onchange:e=>fn(e.target.checked)}),label);
  const toggle=k=>v=>upd({hidden:v?hid.filter(x=>x!==k):[...hid,k]});
  const themeI=h('select',{id:'theme'},[['ashabi','Ashabi 2027 (burgundy)'],['bubbly','Bubbly (light)'],['night','Burgundy night'],['forest','Forest green']].map(([v,t])=>h('option',{value:v},t)));themeI.value=s.theme||'ashabi';
- const wordI=h('input',{value:s.word||'',maxLength:14,placeholder:'Bloom'}),nameI=h('input',{value:s.name||'',maxLength:40}),cur=h('input',{value:s.currency||'₦',maxLength:4});
+ const quoteI=h('input',{value:s.quote||'',maxLength:80,placeholder:'Bloom where you are planted'}),wordI=h('input',{value:s.word||'',maxLength:14,placeholder:'Bloom'}),nameI=h('input',{value:s.name||'',maxLength:40}),cur=h('input',{value:s.currency||'₦',maxLength:4});
  const conf=h('input',{placeholder:'Type DELETE','aria-label':'Type DELETE to confirm'});
  return[h('h1',null,'Privacy and preferences'),
-  panel('You',null,h('form',{onsubmit:e=>{e.preventDefault();upd({name:nameI.value.trim(),currency:cur.value.trim()||'₦',theme:themeI.value,word:wordI.value.trim()})}},h('label',null,'Name in greetings',nameI),h('label',null,'Word of the year (shown in the wheel)',wordI),h('label',null,'Currency symbol',cur),h('label',null,'Colour theme',themeI),h('button',{class:'primary'},'Save'))),
+  panel('You',null,h('form',{onsubmit:e=>{e.preventDefault();upd({name:nameI.value.trim(),currency:cur.value.trim()||'₦',theme:themeI.value,word:wordI.value.trim(),quote:quoteI.value.trim()})}},h('label',null,'Name in greetings',nameI),h('label',null,'Word of the year (shown in the wheel)',wordI),h('label',null,'Lock screen line',quoteI),h('label',null,'Currency symbol',cur),h('label',null,'Colour theme',themeI),h('button',{class:'primary'},'Save'))),
   panel('Dashboard cards',null,['Top three','Priorities','Monthly goals','Habits','Goals','Savings','Study','Reminders','Reflection'].map(k=>check(k,!hid.includes(k),toggle(k)))),
   panel('Areas shown',null,AREAS.map(([id,n])=>check(n,!hid.includes(id),toggle(id)))),
   panel('Your data',null,h('p',{class:'mute'},'Records are stored in your own Supabase database and only your signed-in account can read them. App version '+VERSION+'.'),
@@ -288,8 +288,8 @@ function life(){const td=today(),w0=addDays(td,-6),inW=d=>d&&d>=w0&&d<=td,hb=all
  return{xp,lvl,cur,next,title:TITLES[Math.min(lvl-1,TITLES.length-1)],
   stats:[['💰','Money',sv.length?c(sv.reduce((n,s)=>n+savedPct(s),0)/sv.length):0],['💪','Health',hb.length?c(weekChecks/(hb.length*7)*100):0],['🧠','Mind',c(writW/7*50+Math.min(1,study/840)*50)],['🎯','Purpose',pur.length?c(pur.reduce((a,b)=>a+b,0)/pur.length):0],['😊','Joy',c(gr/7*100)]]}}
 const clock=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-setInterval(()=>{const e=document.querySelector('.clock');if(e)e.textContent=clock()},20000);
-let pApp=null,pAnim=false;const pTab={};
+setInterval(()=>{document.querySelectorAll('.clock,.bigclock').forEach(e=>e.textContent=clock())},20000);
+let pApp=null,pAnim=false,locked=true;const PC=['var(--pink)','var(--peach)','var(--sun)','var(--mint)','var(--sky)','var(--lilac)'];const pTab={};
 const seg=(k,opts,def)=>h('div',{class:'seg',role:'tablist'},opts.map(([v,l])=>h('button',{role:'tab',class:(pTab[k]||def)===v?'on':'','aria-selected':(pTab[k]||def)===v,onclick:()=>{pTab[k]=v;render()}},l)));
 const noH1=a=>[].concat(a).flat().filter(e=>e&&e.tagName!=='H1');
 function vLife(){const L=life(),n=settings().name||'You';
@@ -298,10 +298,11 @@ function vLife(){const L=life(),n=settings().name||'You';
   panel("Today's quests",null,[...all('habit').filter(x=>!x.log?.[today()]).map(habitRow),...dueTasks().map(taskRow)].length?[...all('habit').filter(x=>!x.log?.[today()]).map(habitRow),...dueTasks().map(taskRow)]:empty('All quests done. Enjoy the day.')),
   h('details',{class:'panel'},h('summary',null,'How the game works'),h('p',{class:'mute'},'You earn XP for what you really do: a finished task 10, a habit check-in 5, a journal, reflection or gratitude entry 5, a milestone 15, a monthly goal 25, a savings deposit 10, something bought from your wishlist 5. Level n needs 50 x (n-1)² XP. Stats are 0 to 100: Money is your average savings progress, Health is this week\'s habit check-ins, Mind is writing days plus study time (4 hours a day is full), Purpose is goal progress and this month\'s goals, Joy is gratitude days this week.'))]}
 function vWish(){const c=settings().currency||'₦',f=pTab.wish||'all',items=all('want').filter(x=>f==='all'||x.kind===f),P={High:0,Medium:1,Low:2},todo=items.filter(x=>!x.bought).sort((a,b)=>(P[a.priority]??1)-(P[b.priority]??1)),got=items.filter(x=>x.bought);
- const row=r=>h('div',{class:'row'+(r.bought?' done':'')},h('input',{type:'checkbox',checked:!!r.bought,'aria-label':'Bought '+r.title,onchange:()=>{if(!r.bought)celebrate();put({...r,bought:!r.bought})}}),open(r,r.title,[r.kind,r.price&&c+Number(r.price).toLocaleString(),r.priority,r.where].filter(Boolean).join(' · ')));
+ const pin=(r,i)=>h('div',{class:'pin'+(r.bought?' done':''),style:'--c:'+PC[i%6]},h('button',{class:'pinart',style:'min-height:'+[84,128,104,150][i%4]+'px','aria-label':'Edit '+r.title,onclick:()=>edit('want',r)},r.kind==='Need'?'📌':'✨'),
+  h('div',{class:'pinbody'},h('input',{type:'checkbox',checked:!!r.bought,'aria-label':'Bought '+r.title,onchange:()=>{if(!r.bought)celebrate();put({...r,bought:!r.bought})}}),h('div',{class:'grow'},h('b',null,r.title),h('small',null,[r.price&&c+Number(r.price).toLocaleString(),r.priority,r.where].filter(Boolean).join(' · ')))));
  return[seg('wish',[['all','All'],['Need','Needs'],['Want','Wants']],'all'),
   h('div',{class:'bankcard'},h('small',null,'Still to get'),h('b',{class:'big'},c+Math.round(todo.reduce((n,x)=>n+Number(x.price||0),0)).toLocaleString()),h('small',null,todo.length+(todo.length===1?' item':' items'))),
-  panel('Shopping list',add('want'),list(todo,row,'Add what you need, want or plan to buy.')),got.length?panel('Got it',null,got.map(row)):null]}
+  panel('Shopping list',add('want'),todo.length?h('div',{class:'pins'},todo.map(pin)):empty('Add what you need, want or plan to buy.')),got.length?panel('Got it',null,h('div',{class:'pins'},got.map(pin))):null]}
 function vBank(){const c=settings().currency||'₦',sv=all('saving'),tot=sv.reduce((n,s)=>n+savedOf(s),0),tg=sv.reduce((n,s)=>n+Number(s.target||0),0);
  return[h('div',{class:'bankcard'},h('small',null,(settings().name||'My')+' · Savings wallet'),h('b',{class:'big'},c+Math.round(tot).toLocaleString()),h('small',null,tg?'of '+c+Math.round(tg).toLocaleString()+' in targets':'Set a target to see progress')),...noH1(vSavings())]}
 const PAPPS={life:['🎮','Life','linear-gradient(135deg,var(--accent),var(--accent2))',vLife],goals:['🎯','Goals','var(--pink)',()=>[seg('goals',[['g','Goals'],['m','Monthly']],'g'),...(pTab.goals==='m'?noH1(vMonthly()):[top3Card(),...noH1(vGoals())])]],
@@ -309,18 +310,34 @@ const PAPPS={life:['🎮','Life','linear-gradient(135deg,var(--accent),var(--acc
  notes:['📓','Notes','var(--peach)',()=>[seg('notes',[['j','Journal'],['g','Gratitude'],['n','Notes']],'j'),...noH1(pTab.notes==='g'?vGratitude():pTab.notes==='n'?VIEWS.knowledge():vJournal())]],
  wish:['🛍️','Wishlist','var(--mint)',vWish],habits:['🔥','Habits','var(--pink)',()=>noH1(vHabits())],calendar:['📅','Calendar','var(--sky)',()=>noH1(vCalendar())],
  settings:['⚙️','Settings','var(--mute)',()=>noH1(vPrivacy())]};
+const visImg=v=>typeof v.image==='string'&&v.image.startsWith('data:image/')?v.image:'';
+function mood(launch){const v=all('vision').filter(x=>Number(x.year)===planYear()).slice(0,3);if(!v.length)return null;
+ return h('button',{class:'mood','aria-label':'Open Gallery',onclick:()=>launch('vision')},v.map(x=>{const[bg,fg]=TILES[Object.hasOwn(TILES,x.tile)?x.tile:'burgundy'],im=visImg(x),e=h('span',{class:'mt',style:`background:${im?'#211A19':bg};color:${fg}`},im?null:x.title);if(im)e.style.backgroundImage=`url("${im}")`;return e}))}
+function lockScreen(L,left){const s=settings(),im=all('vision').map(visImg).find(Boolean),due=dueTasks().length;
+ const unlock=()=>{locked=false;pAnim=false;render()};let y0=null;
+ const el=h('div',{class:'screen lock',onpointerdown:e=>{y0=e.clientY},onpointerup:e=>{if(y0!=null&&y0-e.clientY>60)unlock();y0=null}},
+  h('div',{class:'sbar'},h('span',null,'Lagos'),h('span',null,'🔒')),
+  h('div',{class:'lockmid'},h('small',{class:'lkdate'},new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),h('b',{class:'bigclock'},clock()),h('p',{class:'lkquote'},'“'+(s.quote||'Bloom where you are planted')+'”')),
+  h('div',{class:'lknotes'},
+   h('div',{class:'lknote'},h('span',null,'🎮'),h('div',null,h('b',null,'Level '+L.lvl+' · '+L.title),h('small',null,L.xp+' XP'))),
+   h('div',{class:'lknote'},h('span',null,'🔥'),h('div',null,h('b',null,left?left+(left===1?' habit':' habits')+' left today':'All habits done today'),h('small',null,due?due+(due===1?' task needs':' tasks need')+' you today':'Nothing urgent today')))),
+  h('button',{class:'unlock',onclick:unlock,'aria-label':'Tap to open'},h('span',{class:'bounce'},'🌸'),h('small',null,'Tap to open')));
+ if(im)el.style.backgroundImage=`linear-gradient(#0006,#000b),url("${im}")`;
+ return h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),el))}
 function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbody'),st=old?old.scrollTop:0,hb=all('habit'),left=hb.filter(x=>!x.log?.[today()]).length;
  const launch=k=>{pApp=k;pAnim=true;render()},home=()=>{pApp=null;pAnim=false;render()};
  const badge={goals:dueTasks().length,habits:left,wish:all('want').filter(x=>!x.bought).length};
  const ico=(k,lab=true)=>{const a=PAPPS[k];return h('button',{class:'ico',onclick:()=>launch(k),'aria-label':a[1]},h('span',{class:'igw'},h('span',{class:'ig',style:'background:'+a[2]},a[0]),badge[k]?h('span',{class:'bdg'},badge[k]):null),lab&&h('small',null,a[1]))};
  const pct=hb.length?Math.round((hb.length-left)/hb.length*100):100;
  let body;
+ if(locked)return lockScreen(L,left);
  if(pApp){const a=PAPPS[pApp];body=h('div',{class:'app'+(pAnim?' slide':'')},h('div',{class:'apphead'},h('button',{class:'small ghost',onclick:home},'‹ Home'),h('h2',null,a[0]+' '+a[1])),h('div',{class:'appbody'},noH1(a[3]())));pAnim=false}
  else body=h('div',{class:'home'},
   h('button',{class:'pw',onclick:()=>launch('life'),'aria-label':'Open Life'},h('div',{class:'av'},(s.name||'✨')[0].toUpperCase()),h('div',{class:'grow'},h('b',null,(s.name||'You')+' · Level '+L.lvl),h('small',null,L.title),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((L.xp-L.cur)/(L.next-L.cur)*100)+'%'})),h('div',{class:'mini'},L.stats.map(([e,,v])=>h('span',null,e+' '+v))))),
+  mood(launch),
   h('div',{class:'igrid'},['goals','vision','bank','notes','wish','habits','calendar','settings'].map(k=>ico(k)),h('button',{class:'ico',onclick:()=>{location.hash='#today'},'aria-label':'Full Archive'},h('span',{class:'igw'},h('span',{class:'ig',style:'background:var(--card);border:2px solid var(--line)'},'🗄️')),h('small',null,'Archive'))),
   h('div',{class:'dock'},['life','goals','bank','notes'].map(k=>ico(k,false))));
- const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),h('div',{class:'screen'},h('div',{class:'sbar'},h('span',null,h('b',{class:'clock'},clock()),' · Lagos'),h('span',null,'🔋 '+pct+'%')),body,h('button',{class:'homebar','aria-label':'Home',onclick:home}))));
+ const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),h('div',{class:'screen'},h('div',{class:'sbar'},h('span',null,h('b',{class:'clock'},clock()),' · Lagos'),h('span',null,h('button',{class:'lk','aria-label':'Lock phone',onclick:()=>{locked=true;pApp=null;render()}},'🔒'),' 🔋 '+pct+'%')),body,h('button',{class:'homebar','aria-label':'Home',onclick:home}))));
  if(st)requestAnimationFrame(()=>{const b=document.querySelector('.appbody');if(b)b.scrollTop=st});
  try{const k='ia-level',p=Number(localStorage.getItem(k)||0);if(L.lvl>p){localStorage.setItem(k,L.lvl);if(p)setTimeout(()=>{celebrate();const t=$('#toast');if(t)t.textContent='Level up! You are now level '+L.lvl+' 🎉'},300)}}catch{}
  return e}
@@ -347,7 +364,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='8';
+const VERSION='9';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};

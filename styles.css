@@ -120,8 +120,8 @@ sup{font-size:.7em}
 /* phone */
 .phonemode .side,.phonemode .tabs,.phonemode #status,.phonemode #app input[type=search]{display:none!important}
 .phonemode #app{padding-top:0;padding-bottom:0}
-.phonestage{display:flex;justify-content:center}
-.phone{position:relative;width:min(100%,390px);height:min(calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),820px);background:#0c0605;border-radius:46px;padding:9px;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 2px #3a2a28}
+.phonestage{display:flex;justify-content:center;padding-top:34px}
+.phone{position:relative;width:min(100%,390px);height:min(calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),820px);background:#0c0605;border-radius:46px;padding:9px;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 2px #3a2a28}
 .notch{position:absolute;top:17px;left:50%;transform:translateX(-50%);width:96px;height:25px;background:#000;border-radius:14px;z-index:3}
 .screen{height:100%;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;position:relative;background:radial-gradient(circle at 20% 8%,var(--glow1),transparent 55%),radial-gradient(circle at 88% 30%,var(--glow2),transparent 50%),radial-gradient(circle at 50% 104%,var(--glow3),transparent 55%),var(--bg)}
 .sbar{flex:none;height:46px;padding:13px 26px 0;display:flex;justify-content:space-between;font-size:.8rem;font-weight:700}
@@ -151,3 +151,31 @@ sup{font-size:.7em}
 .srow{display:grid;grid-template-columns:96px 1fr 34px;gap:8px;align-items:center}.srow b{text-align:right}
 details.panel summary{cursor:pointer;font-weight:800;color:var(--head)}
 @media(prefers-reduced-motion:reduce){.slide{animation:none}}
+
+/* pinterest feel */
+.phone .board{display:block;columns:2;column-gap:10px}
+.phone .tile{display:grid;width:100%;margin:0 0 10px;break-inside:avoid;aspect-ratio:1;border-radius:20px}
+.phone .tile:nth-child(3n+1){aspect-ratio:3/4}.phone .tile:nth-child(3n+2){aspect-ratio:1}.phone .tile:nth-child(3n){aspect-ratio:4/5}
+.pins{columns:2;column-gap:10px}
+.pin{break-inside:avoid;margin-bottom:10px;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line2)}
+.phone button.pinart{display:grid;place-items:center;width:100%;background:var(--c);border-radius:0;box-shadow:none;transform:none;font-size:2rem;padding:0}
+.pinbody{display:flex;gap:8px;padding:10px;align-items:flex-start}.pinbody b{display:block;font-size:.92rem;line-height:1.2}.pinbody small{color:var(--mute)}
+.pin.done{opacity:.55}.pin.done b{text-decoration:line-through}
+.phone button.mood{display:flex;gap:8px;width:100%;padding:0;margin-top:14px;background:none;box-shadow:none;border-radius:0;transform:none}
+.mt{flex:1;height:84px;border-radius:16px;display:grid;place-items:center;padding:6px;text-align:center;font:600 .8rem/1.1 var(--display);background-size:cover;background-position:center;box-shadow:var(--shadow);overflow:hidden}
+.mt:nth-child(2){margin-top:12px;height:72px}
+.phone button.lk{background:none;box-shadow:none;padding:0;border-radius:0;font-size:.8rem;transform:none}
+/* lock screen */
+.screen.lock{color:#fff;background-size:cover;background-position:center}
+.lock .sbar{color:#fff}
+.lockmid{margin-top:12%;text-align:center;padding:0 24px}
+.lkdate{display:block;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.bigclock{display:block;font:400 5.2rem/1 var(--display);margin:6px 0 14px}
+.lkquote{font:italic 400 1.15rem/1.35 var(--display);margin:0 auto;max-width:260px;opacity:.95;text-wrap:balance}
+.lknotes{margin:auto 14px 14px;display:flex;flex-direction:column;gap:8px}
+.lknote{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lknote>span{font-size:1.5rem}.lknote b{display:block}.lknote small{opacity:.85}
+.phone button.unlock{flex:none;background:none;box-shadow:none;border-radius:0;transform:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 18px}
+.bounce{font-size:2.4rem;animation:bounce 1.6s ease-in-out infinite;display:block}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.bounce{animation:none}}
