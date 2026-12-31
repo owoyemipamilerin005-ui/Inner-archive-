@@ -104,3 +104,13 @@ sup{font-size:.7em}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,16px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
 @media(min-width:860px){#toast{bottom:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wheel{display:block;width:min(100%,340px);margin:4px auto;filter:drop-shadow(0 12px 24px rgba(168,50,94,.25))}
+.wheel a{cursor:pointer;outline:none}
+.wheel path{stroke:var(--bg);stroke-width:5;transition:filter .2s}
+.wheel a:hover path,.wheel a:focus-visible path{filter:brightness(1.1)}
+.wheel a:nth-of-type(1) path{fill:var(--pink)}.wheel a:nth-of-type(2) path{fill:var(--peach)}.wheel a:nth-of-type(3) path{fill:var(--sun)}.wheel a:nth-of-type(4) path{fill:var(--mint)}.wheel a:nth-of-type(5) path{fill:var(--sky)}.wheel a:nth-of-type(6) path{fill:var(--lilac)}
+.wheel text{fill:#3b1f2c;text-anchor:middle;font:800 14px var(--body)}
+.wheel .ctr{fill:var(--head);font:600 34px var(--display);dominant-baseline:middle}
+.wheel .yr{fill:var(--mute);font:800 15px var(--body)}
+@media(prefers-reduced-motion:no-preference){.wheel{animation:spin-in .9s cubic-bezier(.34,1.3,.64,1) both}@keyframes spin-in{from{opacity:0;transform:rotate(-40deg) scale(.7)}}}

@@ -142,7 +142,7 @@ function vToday(){const hid=settings().hidden||[],ref=all('reflection').find(r=>
   Reminders:()=>panel('⏰ Coming up',add('event'),list(all('event').filter(e=>e.date>=today()).slice(0,6),r=>plainRow(r,nice(r.date)+(r.time?' · '+r.time:'')),'No upcoming reminders.')),
   Reflection:()=>panel('🌙 Daily reflection',h('button',{class:'small',onclick:()=>edit('reflection',ref||{date:today()})},ref?'Edit':'Write'),ref?h('p',{class:'mute'},ref.body):empty('A few honest lines before the day closes.'))};
  const s=stats(weekStart());
- return[h('div',null,h('h1',null,greet()),h('p',{class:'lede'},briefing())),
+ return[h('div',null,h('h1',null,greet()),h('p',{class:'lede'},briefing())),wheelEl(),
   h('div',{class:'actions'},h('button',{class:'primary',onclick:focusMode},'Enter focus mode')),
   panel('📊 This week',null,statsEl(s)),
   h('div',{class:'grid'},Object.entries(cards).filter(([k])=>!hid.includes(k)).map(([,f])=>f()))]}
@@ -188,10 +188,10 @@ function vPrivacy(){const s=settings(),upd=p=>put({...settings(),...p}),hid=s.hi
  const check=(label,on,fn)=>h('label',{class:'check'},h('input',{type:'checkbox',checked:on,onchange:e=>fn(e.target.checked)}),label);
  const toggle=k=>v=>upd({hidden:v?hid.filter(x=>x!==k):[...hid,k]});
  const themeI=h('select',{id:'theme'},[['','Bubbly (light)'],['night','Burgundy night'],['forest','Forest green']].map(([v,t])=>h('option',{value:v},t)));themeI.value=s.theme||'';
- const nameI=h('input',{value:s.name||'',maxLength:40}),cur=h('input',{value:s.currency||'₦',maxLength:4});
+ const wordI=h('input',{value:s.word||'',maxLength:14,placeholder:'Bloom'}),nameI=h('input',{value:s.name||'',maxLength:40}),cur=h('input',{value:s.currency||'₦',maxLength:4});
  const conf=h('input',{placeholder:'Type DELETE','aria-label':'Type DELETE to confirm'});
  return[h('h1',null,'Privacy and preferences'),
-  panel('You',null,h('form',{onsubmit:e=>{e.preventDefault();upd({name:nameI.value.trim(),currency:cur.value.trim()||'₦',theme:themeI.value})}},h('label',null,'Name in greetings',nameI),h('label',null,'Currency symbol',cur),h('label',null,'Colour theme',themeI),h('button',{class:'primary'},'Save'))),
+  panel('You',null,h('form',{onsubmit:e=>{e.preventDefault();upd({name:nameI.value.trim(),currency:cur.value.trim()||'₦',theme:themeI.value,word:wordI.value.trim()})}},h('label',null,'Name in greetings',nameI),h('label',null,'Word of the year (shown in the wheel)',wordI),h('label',null,'Currency symbol',cur),h('label',null,'Colour theme',themeI),h('button',{class:'primary'},'Save'))),
   panel('Dashboard cards',null,['Top three','Priorities','Monthly goals','Habits','Goals','Savings','Study','Reminders','Reflection'].map(k=>check(k,!hid.includes(k),toggle(k)))),
   panel('Areas shown',null,AREAS.map(([id,n])=>check(n,!hid.includes(id),toggle(id)))),
   panel('Your data',null,h('p',{class:'mute'},'Records are stored in your own Supabase database and only your signed-in account can read them. App version '+VERSION+'.'),
@@ -222,6 +222,12 @@ function focusMode(){const d=$('#dlg'),t=dueTasks()[0];let left=25*60,timer=null
  d.showModal()}
 
 /* ---------- planner pages ---------- */
+function wheelEl(){const items=[['goals','🎯','Goals'],['habits','🔥','Habits'],['monthly','🗓️','Monthly'],['savings','🐷','Savings'],['vision','🌸','Vision'],['gratitude','🙏','Gratitude']];
+ const pt=(r,a)=>[200+r*Math.cos(a),200+r*Math.sin(a)].map(n=>n.toFixed(1)).join(' ');
+ const d=document.createElement('div');
+ d.innerHTML=`<svg class="wheel" viewBox="0 0 400 400" role="group" aria-label="Sections of your Archive">${items.map(([k,e,n],i)=>{const a=(i*60-120)*Math.PI/180,b=a+Math.PI/3,[x,y]=pt(136,a+Math.PI/6).split(' ');
+  return `<a href="#${k}" aria-label="${n}"><path d="M${pt(190,a)}A190 190 0 0 1 ${pt(190,b)}L${pt(84,b)}A84 84 0 0 0 ${pt(84,a)}Z"/><text x="${x}" y="${+y-4}" style="font-size:26px">${e}</text><text x="${x}" y="${+y+20}">${n}</text></a>`}).join('')}<text class="ctr" x="200" y="200"></text><text class="yr" x="200" y="226">${planYear()}</text></svg>`;
+ d.querySelector('.ctr').textContent=(settings().word||'Bloom').slice(0,14);return d}
 async function shrink(file){const src=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(file)});
  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
  for(const[max,q]of[[720,.72],[640,.6],[520,.5],[400,.45]]){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
@@ -290,7 +296,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='5';
+const VERSION='6';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
