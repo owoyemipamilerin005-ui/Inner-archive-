@@ -187,7 +187,7 @@ function vReviews(){const ms=today().slice(0,8)+'01';
 function vPrivacy(){const s=settings(),upd=p=>put({...settings(),...p}),hid=s.hidden||[];
  const check=(label,on,fn)=>h('label',{class:'check'},h('input',{type:'checkbox',checked:on,onchange:e=>fn(e.target.checked)}),label);
  const toggle=k=>v=>upd({hidden:v?hid.filter(x=>x!==k):[...hid,k]});
- const themeI=h('select',{id:'theme'},[['','Bubbly (light)'],['night','Burgundy night'],['forest','Forest green']].map(([v,t])=>h('option',{value:v},t)));themeI.value=s.theme||'';
+ const themeI=h('select',{id:'theme'},[['ashabi','Ashabi 2027 (burgundy)'],['bubbly','Bubbly (light)'],['night','Burgundy night'],['forest','Forest green']].map(([v,t])=>h('option',{value:v},t)));themeI.value=s.theme||'ashabi';
  const wordI=h('input',{value:s.word||'',maxLength:14,placeholder:'Bloom'}),nameI=h('input',{value:s.name||'',maxLength:40}),cur=h('input',{value:s.currency||'₦',maxLength:4});
  const conf=h('input',{placeholder:'Type DELETE','aria-label':'Type DELETE to confirm'});
  return[h('h1',null,'Privacy and preferences'),
@@ -281,7 +281,7 @@ const MORE=[['monthly','Monthly goals'],['vision','Vision board'],['savings','Sa
 const NAV=[['today','Command centre'],['goals','Goals and projects'],['areas','Areas of life'],...MORE];
 const route=()=>{const r=location.hash.slice(1);return Object.hasOwn(VIEWS,r)||(r.startsWith('area-')&&Object.hasOwn(AREA,r.slice(5)))?r:'today'};
 let shown='';
-function render(){if(!entered)return;document.documentElement.dataset.theme=settings().theme||'';const r=route(),main=$('#main'),view=query?'search':r;
+function render(){if(!entered)return;document.documentElement.dataset.theme=settings().theme||'ashabi';const r=route(),main=$('#main'),view=query?'search':r;
  for(const a of document.querySelectorAll('[data-nav]')){const k=a.dataset.nav;a.classList.toggle('on',k===r||(k==='areas'&&r.startsWith('area-'))||(k==='more'&&MORE.some(m=>m[0]===r&&r!=='habits')))}
  $('#status').textContent=saveError||(!ready?'Loading your records…':'');
  if(view==='privacy'&&shown==='privacy'&&main.contains(document.activeElement)&&/text/.test(document.activeElement.type))return;
@@ -296,7 +296,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='6';
+const VERSION='7';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};

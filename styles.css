@@ -7,6 +7,7 @@
 --glow1:#ffd6e0;--glow2:#ffe9c9;--glow3:#e6dcff;--bub:#ffb3c7;--bubop:.55;--shadow:0 8px 24px rgba(168,50,94,.13);--navshadow:0 10px 30px rgba(120,30,60,.22);--scrim:#3b1f2c66;
 --pink:#ff8fb1;--peach:#ffb88c;--sun:#ffd166;--mint:#6fdcbc;--sky:#8fd3ff;--lilac:#b79cff;
 --display:"Fredoka","Baloo 2",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif}
+:root[data-theme="ashabi"]{color-scheme:dark;--bg:#231310;--ink:#f8ebe0;--mute:#c9a99a;--head:#e8c39c;--card:#34191a;--line:#64352f;--line2:#43221f;--field:#2a1512;--accent:#b4485a;--accent2:#cf6a7b;--soft:#43221f;--sel:#43221f;--paper:#d9ab84;--glow1:#4a1e24;--glow2:#3b2418;--glow3:#2f1620;--bub:#8e2c3f;--bubop:.22;--shadow:0 8px 24px rgba(0,0,0,.4);--navshadow:0 10px 30px rgba(0,0,0,.55);--scrim:#0b0807cc;--pink:#d9808f;--peach:#d9ab84;--sun:#ecc9a0;--mint:#c98a7a;--sky:#c9a18a;--lilac:#d4909f;--display:"Fraunces",Georgia,serif;--body:"Karla",system-ui,sans-serif}
 :root[data-theme="night"]{color-scheme:dark;--bg:#1c1416;--ink:#f3e6df;--mute:#c9aea6;--head:#f6d9c4;--card:#2b1f22;--line:#4a3036;--line2:#3a272c;--field:#20171a;--accent:#b23e63;--accent2:#d9577e;--soft:#4a2a35;--sel:#4a2a35;--paper:#f0b8c8;--glow1:#4a1e30;--glow2:#3b2a22;--glow3:#2d2040;--bub:#873B50;--bubop:.3;--shadow:0 8px 24px rgba(0,0,0,.35);--navshadow:0 10px 30px rgba(0,0,0,.5);--scrim:#0b0807cc}
 :root[data-theme="forest"]{color-scheme:dark;--bg:#101a15;--ink:#e3eee6;--mute:#a4c0b0;--head:#d7ecdf;--card:#1b2621;--line:#2f4a3e;--line2:#263a31;--field:#0f1512;--accent:#2a7a5a;--accent2:#3da57c;--soft:#223a30;--sel:#223a30;--paper:#a9dcc2;--glow1:#1d3a2e;--glow2:#2b3a22;--glow3:#1d2f3a;--bub:#2f7a5e;--bubop:.3;--shadow:0 8px 24px rgba(0,0,0,.35);--navshadow:0 10px 30px rgba(0,0,0,.5);--scrim:#0b0807cc}
 *{box-sizing:border-box}
@@ -114,3 +115,4 @@ sup{font-size:.7em}
 .wheel .ctr{fill:var(--head);font:600 34px var(--display);dominant-baseline:middle}
 .wheel .yr{fill:var(--mute);font:800 15px var(--body)}
 @media(prefers-reduced-motion:no-preference){.wheel{animation:spin-in .9s cubic-bezier(.34,1.3,.64,1) both}@keyframes spin-in{from{opacity:0;transform:rotate(-40deg) scale(.7)}}}
+:root[data-theme="ashabi"] button{color:var(--paper)}:root[data-theme="ashabi"] button.primary{color:#fff}:root[data-theme="ashabi"] button.ghost{color:var(--mute)}
