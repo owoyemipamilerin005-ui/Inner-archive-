@@ -192,3 +192,8 @@ details.panel summary{cursor:pointer;font-weight:800;color:var(--head)}
 .app{flex:none;min-height:0}.apphead{padding:2px 2px 10px}
 .appbody{overflow:visible;padding:4px 2px 30px;flex:none}
 .lock .lockmid{margin-top:18%}
+
+.fact{display:flex;flex-direction:column;gap:4px;padding:6px 0}.fact small{color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--soft);color:var(--accent);padding:4px 12px;border-radius:999px;font-weight:700;font-size:.9rem}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:8px;border:2px solid var(--line)}
+.mutecol{color:var(--head);text-align:center}

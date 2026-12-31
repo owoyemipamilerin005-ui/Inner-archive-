@@ -64,11 +64,13 @@ const SCHEMA={
  event:['Reminder',()=>[['title','What','text'],['date','Date','date'],['time','Time','time'],['area','Area','select',areaOpts()]]],
  journal:['Journal entry',()=>[['title','Title','text'],['date','Date','date'],['body','Write','textarea']]],
  note:['Note',()=>[['title','Title','text'],['area','Area','select',areaOpts()],['goal','Goal','select',opt('goal','No goal')],['body','Note','textarea']]],
- book:['Library item',()=>[['title','Title','text'],['author','Author','text'],['status','Status','select',['Want to read','Reading','Finished']],['area','Area','select',areaOpts()],['body','Notes and quotes','textarea']]],
+ book:['Library item',()=>[['title','Title','text'],['author','Author','text'],['status','Status','select',['Want to read','Reading','Finished']],['progress','Where I am (page, chapter…)','text'],['area','Area','select',areaOpts()],['body','Notes and quotes','textarea']]],
  reflection:['Daily reflection',()=>[['body','What went well, what did not, what matters tomorrow?','textarea']]],
  review:['Review',()=>[['title','Period','text'],['body','Wins, lessons, and the next focus','textarea']]],
  mgoal:['Monthly goal',()=>[['title','Goal','text'],['category','Category','select',CATS],['month','Month','month'],['status','Status','select',[['open','Open'],['done','Done'],['missed','Missed']]],['goal','Supports bigger goal','select',opt('goal','No bigger goal')],['notes','Notes','textarea']]],
  vision:['Vision board tile',(r)=>[['title','Words on the tile','text'],['year','Year','number'],['tile','Colour (used when there is no photo)','select',[['burgundy','Burgundy'],['wine','Wine'],['chocolate','Chocolate'],['brown','Brown'],['paper','Paper'],['pink','Pink'],['peach','Peach'],['sunny','Sunny'],['mint','Mint'],['lilac','Lilac']]],['image','Photo (optional)','photo'],...(r.image?[['noimage','Remove the current photo','check']]:[])]],
+ fav:['Favourite',(r)=>[['title',r.kind==='Novel'?'Novel title':'Song title','text'],['kind','Type','select',['Song','Novel']],['by','Artist or author','text'],['rating','How much I love it','select',['★★★★★','★★★★','★★★','★★','★']],['notes','Why I love it','textarea']]],
+ profile:['About me',()=>[['name','My name','text'],['nick','Nickname','text'],['birthday','Birthday','date'],['place','Where I am from or live','text'],['hobbies','Hobbies, separated by commas','textarea'],['likes','Things I like, separated by commas','textarea'],['dislikes','Things I dislike, separated by commas','textarea'],['colour','Favourite colour','text'],['food','Favourite food','text'],['motto','A line I live by','text'],['about','More about me','textarea']]],
  want:['Wishlist item',()=>[['title','What do you need or want?','text'],['kind','Is it a','select',['Need','Want']],['price','Price','number'],['priority','Priority','select',['High','Medium','Low']],['where','Where to get it','text'],['notes','Notes','textarea']]],
  gratitude:['Gratitude entry',()=>[['date','Date','date'],['body','Three things I am grateful for, one per line','textarea']]],
  saving:['Savings goal',()=>[['title','What are you saving for?','text'],['target','Target amount','number'],['start','Already saved','number'],['due','Target date','date'],['notes','Notes','textarea']]],
@@ -96,6 +98,7 @@ function edit(type,init={}){
    if('milestones'in inputs)out.milestones=out.milestones.split('\n').filter(s=>s.trim()).map(s=>{const done=/^x /i.test(s),[t,due]=s.replace(/^x /i,'').split('|');return{t:t.trim(),due:(due||'').trim(),done}});
    if(type==='reflection'||type==='gratitude'){out.date=out.date||today();out.title=(type==='gratitude'?'Gratitude':'Reflection')+', '+nice(out.date)}
    if(type==='task'&&out.done===undefined)out.done=false;
+   if(type==='profile'){out.title='About me';if(out.name&&out.name!==settings().name)put({...settings(),name:out.name})}
    dlg.close();put(out)}},
   h('h2',null,(r.id?'Edit ':'New ')+(type==='log'?AREA[r.area].log.toLowerCase():label.toLowerCase())),els,h('p',{id:'formMsg',class:'mute',role:'alert'}),
   h('div',{class:'actions'},h('button',{class:'primary'},'Save'),h('button',{type:'button',class:'ghost',onclick:()=>dlg.close()},'Cancel'),del)));
@@ -308,6 +311,7 @@ function vBank(){const c=settings().currency||'₦',sv=all('saving'),tot=sv.redu
 const PAPPS={life:['🎮','Life','linear-gradient(135deg,var(--accent),var(--accent2))',vLife],goals:['🎯','Goals','var(--pink)',()=>[seg('goals',[['g','Goals'],['m','Monthly']],'g'),...(pTab.goals==='m'?noH1(vMonthly()):[top3Card(),...noH1(vGoals())])]],
  vision:['🌸','Gallery','var(--lilac)',()=>noH1(vVision())],bank:['🏦','Bank','var(--sun)',vBank],
  notes:['📓','Notes','var(--peach)',()=>[seg('notes',[['j','Journal'],['g','Gratitude'],['n','Notes']],'j'),...noH1(pTab.notes==='g'?vGratitude():pTab.notes==='n'?VIEWS.knowledge():vJournal())]],
+ favs:['💖','Favourites','var(--pink)',vFavs],me:['👤','About me','var(--lilac)',vMe],
  wish:['🛍️','Wishlist','var(--mint)',vWish],habits:['🔥','Habits','var(--pink)',()=>noH1(vHabits())],calendar:['📅','Calendar','var(--sky)',()=>noH1(vCalendar())],
  settings:['⚙️','Settings','var(--mute)',()=>noH1(vPrivacy())]};
 const visImg=v=>typeof v.image==='string'&&v.image.startsWith('data:image/')?v.image:'';
@@ -323,6 +327,21 @@ function lockScreen(L,left){const s=settings(),im=all('vision').map(visImg).find
   h('button',{class:'unlock',onclick:unlock,'aria-label':'Tap to open'},h('span',{class:'bounce'},'🌸'),h('small',null,'Tap to open')));
  if(im)el.style.backgroundImage=`linear-gradient(#0006,#000b),url("${im}")`;
  return h('div',{class:'phonestage'},h('div',{class:'phone'},el))}
+const chips=t=>String(t||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function vFavs(){const t=pTab.favs||'r',fav=k=>all('fav').filter(x=>x.kind===k).reverse(),
+ row=x=>h('div',{class:'row'},open(x,x.title,[x.by,x.rating,x.notes&&x.notes.slice(0,70)].filter(Boolean).join(' · ')));
+ const reading=all('book').filter(b=>b.status==='Reading'),next=all('book').filter(b=>b.status==='Want to read');
+ return[seg('favs',[['r','Reading'],['s','Songs'],['n','Novels']],'r'),
+  ...(t==='s'?[panel('Favourite songs',add('fav',{kind:'Song'},'Add a song'),list(fav('Song'),row,'Add the songs you love.'))]
+   :t==='n'?[panel('Favourite novels',add('fav',{kind:'Novel'},'Add a novel'),list(fav('Novel'),row,'Add the novels you love.'))]
+   :[panel('Reading now',add('book',{status:'Reading'},'Add a book'),list(reading,b=>h('div',{class:'row'},open(b,b.title,[b.author,b.progress&&'At '+b.progress].filter(Boolean).join(' · ')),h('button',{class:'small',onclick:()=>{celebrate();put({...b,status:'Finished'})}},'Finished')),'What are you reading right now?')),
+     next.length?panel('Up next',null,next.map(b=>h('div',{class:'row'},open(b,b.title,b.author),h('button',{class:'small ghost',onclick:()=>put({...b,status:'Reading'})},'Start')))):null])]}
+function vMe(){const p=DB.profile||{id:'profile',type:'profile'},n=settings().name||p.name||'',sec=(l,v)=>v?h('div',{class:'fact'},h('small',null,l),h('div',null,v)):null,ch=(l,v)=>chips(v).length?h('div',{class:'fact'},h('small',null,l),h('div',{class:'chips'},chips(v).map(x=>h('span',{class:'chip'},x)))):null;
+ const sw=p.colour&&CSS.supports('color',p.colour)?h('span',{class:'sw',style:'background:'+p.colour}):null;
+ return[h('div',{class:'bankcard char'},h('div',{class:'av'},(n[0]||'✨').toUpperCase()),h('div',{class:'grow'},h('b',{class:'big'},n||'Your name'),h('div',null,[p.nick&&'“'+p.nick+'”',p.place].filter(Boolean).join(' · ')||'Tell me about you'),p.birthday?h('small',null,'🎂 '+nice(p.birthday).replace(/^\w+, /,'')):null)),
+  h('div',{class:'actions'},h('button',{class:'primary',onclick:()=>edit('profile',{...p,name:n})},p.id&&DB.profile?'Edit about me':'Fill in about me')),
+  p.motto?h('p',{class:'lkquote mutecol'},'“'+p.motto+'”'):null,
+  ...(DB.profile?[panel('The basics',null,sec('Favourite colour',p.colour&&h('span',null,sw,p.colour)),sec('Favourite food',p.food)),panel('Hobbies and likes',null,ch('Hobbies',p.hobbies),ch('Likes',p.likes),ch('Dislikes',p.dislikes)),p.about?panel('About me',null,h('p',null,p.about)):null]:[empty('Add your hobbies, likes, dislikes, favourite colour and more. Only you can see this.')])]}
 function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbody'),st=old?old.scrollTop:0,hb=all('habit'),left=hb.filter(x=>!x.log?.[today()]).length;
  const launch=k=>{pApp=k;pAnim=true;render()},home=()=>{pApp=null;pAnim=false;render()};
  const badge={goals:dueTasks().length,habits:left,wish:all('want').filter(x=>!x.bought).length};
@@ -334,7 +353,7 @@ function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbo
  else body=h('div',{class:'home'},
   h('button',{class:'pw',onclick:()=>launch('life'),'aria-label':'Open Life'},h('div',{class:'av'},(s.name||'✨')[0].toUpperCase()),h('div',{class:'grow'},h('b',null,(s.name||'You')+' · Level '+L.lvl),h('small',null,L.title),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((L.xp-L.cur)/(L.next-L.cur)*100)+'%'})),h('div',{class:'mini'},L.stats.map(([e,,v])=>h('span',null,e+' '+v))))),
   mood(launch),
-  h('div',{class:'igrid'},['goals','vision','bank','notes','wish','habits','calendar','settings'].map(k=>ico(k)),h('button',{class:'ico',onclick:()=>{location.hash='#today'},'aria-label':'Full Archive'},h('span',{class:'igw'},h('span',{class:'ig',style:'background:var(--card);border:2px solid var(--line)'},'🗄️')),h('small',null,'Archive'))),
+  h('div',{class:'igrid'},['goals','vision','bank','notes','favs','wish','me','habits','calendar','settings'].map(k=>ico(k)),h('button',{class:'ico',onclick:()=>{location.hash='#today'},'aria-label':'Full Archive'},h('span',{class:'igw'},h('span',{class:'ig',style:'background:var(--card);border:2px solid var(--line)'},'🗄️')),h('small',null,'Archive'))),
   h('div',{class:'dock'},['life','goals','bank','notes'].map(k=>ico(k,false))));
  const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('div',{class:'screen'},h('div',{class:'sbar'},h('span',{class:'mute'},new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),h('button',{class:'lk','aria-label':'Lock screen',onclick:()=>{locked=true;pApp=null;render()}},'🔒 Lock')),body)));
  if(st)requestAnimationFrame(()=>{const b=document.querySelector('.appbody');if(b)b.scrollTop=st});
@@ -363,7 +382,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='10';
+const VERSION='11';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
