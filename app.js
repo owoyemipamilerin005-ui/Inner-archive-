@@ -195,15 +195,16 @@ function vPrivacy(){const s=settings(),upd=p=>put({...settings(),...p}),hid=s.hi
   panel('Dashboard cards',null,['Top three','Priorities','Monthly goals','Habits','Goals','Savings','Study','Reminders','Reflection'].map(k=>check(k,!hid.includes(k),toggle(k)))),
   panel('Areas shown',null,AREAS.map(([id,n])=>check(n,!hid.includes(id),toggle(id)))),
   panel('Your data',null,h('p',{class:'mute'},'Records are stored in your own Supabase database and only your signed-in account can read them. App version '+VERSION+'.'),
-   h('div',{class:'actions'},h('button',{onclick:exportData},'Export everything')),h('label',null,'Import an exported file',h('input',{type:'file',accept:'.json,application/json',onchange:e=>importData(e.target.files[0])})),h('p',{id:'exportMsg',class:'mute'}),
+   h('div',{class:'actions'},h('button',{onclick:exportData},'Export everything')),h('label',null,'Import an exported file',h('input',{type:'file',accept:'.json,application/json',onchange:e=>importData(e.target.files[0])})),(()=>{const t=h('textarea',{id:'pasteImport',placeholder:'Paste import text here',maxLength:2000000});return[h('label',null,'Or paste the import text',t),h('div',{class:'actions'},h('button',{onclick:()=>t.value.trim()&&importText(t.value)},'Import pasted text'))]})(),h('p',{id:'exportMsg',class:'mute'}),
    h('h3',null,'Delete all Archive data'),conf,h('div',{class:'actions'},h('button',{onclick:async e=>{if(conf.value!=='DELETE'){e.target.textContent='Type DELETE above first';return}e.target.disabled=true;e.target.textContent='Deleting…';const ids=Object.keys(DB);for(let i=0;i<ids.length;i+=5)await Promise.all(ids.slice(i,i+5).map(drop));if(saveError){e.target.disabled=false;e.target.textContent='Try again';return}location.hash='today'}},'Delete all data')),
    h('h3',null,'Delete account and data'),h('p',{class:'mute'},'Type DELETE in the box above. This cannot be undone.'),h('div',{class:'actions'},h('button',{onclick:async e=>{if(conf.value!=='DELETE'){e.target.textContent='Type DELETE above first';return}const{error}=await sb.rpc('delete_my_account');if(error){e.target.textContent='Failed. Try again';return}await sb.auth.signOut({scope:'local'});location.reload()}},'Delete my account'),h('button',{class:'ghost',onclick:signOut},'Sign out')))]}
 function exportData(){const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(Object.values(DB),null,2)],{type:'application/json'})),download:'inner-archive-'+today()+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#exportMsg').textContent='Export created. Check your downloads.'}
-async function importData(file){if(!file)return;const msg=t=>{const e=$('#exportMsg');if(e)e.textContent=t};
- try{const rows=JSON.parse(await file.text()).filter(r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&(r.type==='settings'||Object.hasOwn(SCHEMA,r.type))&&(r.type!=='log'||Object.hasOwn(AREA,r.area)));
+async function importData(file){if(file)importText(await file.text())}
+async function importText(text){const msg=t=>{const e=$('#exportMsg');if(e)e.textContent=t};
+ try{const rows=JSON.parse(text).filter(r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&(r.type==='settings'||Object.hasOwn(SCHEMA,r.type))&&(r.type!=='log'||Object.hasOwn(AREA,r.area)));
   if(!rows.length)return msg('No records found in that file.');msg('Importing…');
   for(let i=0;i<rows.length;i+=5)await Promise.all(rows.slice(i,i+5).map(put));
-  msg(saveError||rows.length+' records imported.')}catch{msg('That file is not an Inner Archive export.')}}
+  msg(saveError||rows.length+' records imported.')}catch{msg('That is not an Inner Archive export.')}}
 
 function vSearch(){const q=query.toLowerCase(),hits=Object.values(DB).filter(r=>r.type!=='settings'&&JSON.stringify(Object.entries(r).filter(([k])=>!['id','type','goal','project','created','log','image','deposits'].includes(k))).toLowerCase().includes(q));
  return[h('h1',null,'Search'),panel(hits.length+' matching records',null,list(hits,r=>r.type==='task'?taskRow(r):plainRow(r,(r.type==='log'?AREA[r.area].log:SCHEMA[r.type][0])+' · '+nice(r.date||r.due)),'Nothing matches.'))]}
@@ -289,7 +290,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='4';
+const VERSION='5';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
