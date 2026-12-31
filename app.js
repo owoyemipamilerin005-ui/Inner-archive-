@@ -15,7 +15,7 @@ const AREAS=[
 const AREA=Object.fromEntries(AREAS.map(a=>[a[0],{id:a[0],name:a[1],log:a[2],fields:a[3]}]));
 const PRIVATE_AREAS=['emotional','finance','health','social'];
 const $=s=>document.querySelector(s);
-const ICONS={today:'🏠',goals:'🎯',areas:'🌈',monthly:'🗓️',vision:'🌸',savings:'🐷',gratitude:'🙏',habits:'🔥',calendar:'📅',journal:'📓',knowledge:'💡',library:'📚',reviews:'🔍',privacy:'🔒',more:'✨'};
+const ICONS={phone:'📱',today:'🏠',goals:'🎯',areas:'🌈',monthly:'🗓️',vision:'🌸',savings:'🐷',gratitude:'🙏',habits:'🔥',calendar:'📅',journal:'📓',knowledge:'💡',library:'📚',reviews:'🔍',privacy:'🔒',more:'✨'};
 const AI={academic:['📚','#8fd3ff'],finance:['💰','#ffd166'],spiritual:['🕊️','#b79cff'],discipline:['💪','#ff8fb1'],intellect:['🧠','#6fdcbc'],creative:['🎨','#ffb88c'],career:['💼','#8fd3ff'],organise:['🗂️','#ffd166'],emotional:['💗','#ff8fb1'],business:['🚀','#ffb88c'],health:['🌿','#6fdcbc'],social:['🤝','#b79cff']};
 const CATI={Body:'💪',Money:'💰',Work:'🧑‍💻',Professional:'💼',Reading:'📖',Learning:'🧠',House:'🏡',Personal:'🌸',Spiritual:'🕊️',Health:'🌿'};
 let lastPt={x:innerWidth/2,y:innerHeight/2};
@@ -69,6 +69,7 @@ const SCHEMA={
  review:['Review',()=>[['title','Period','text'],['body','Wins, lessons, and the next focus','textarea']]],
  mgoal:['Monthly goal',()=>[['title','Goal','text'],['category','Category','select',CATS],['month','Month','month'],['status','Status','select',[['open','Open'],['done','Done'],['missed','Missed']]],['goal','Supports bigger goal','select',opt('goal','No bigger goal')],['notes','Notes','textarea']]],
  vision:['Vision board tile',(r)=>[['title','Words on the tile','text'],['year','Year','number'],['tile','Colour (used when there is no photo)','select',[['burgundy','Burgundy'],['wine','Wine'],['chocolate','Chocolate'],['brown','Brown'],['paper','Paper'],['pink','Pink'],['peach','Peach'],['sunny','Sunny'],['mint','Mint'],['lilac','Lilac']]],['image','Photo (optional)','photo'],...(r.image?[['noimage','Remove the current photo','check']]:[])]],
+ want:['Wishlist item',()=>[['title','What do you need or want?','text'],['kind','Is it a','select',['Need','Want']],['price','Price','number'],['priority','Priority','select',['High','Medium','Low']],['where','Where to get it','text'],['notes','Notes','textarea']]],
  gratitude:['Gratitude entry',()=>[['date','Date','date'],['body','Three things I am grateful for, one per line','textarea']]],
  saving:['Savings goal',()=>[['title','What are you saving for?','text'],['target','Target amount','number'],['start','Already saved','number'],['due','Target date','date'],['notes','Notes','textarea']]],
  top3:['Top three',()=>[['t1','First','text'],['t2','Second','text'],['t3','Third','text']]],
@@ -274,14 +275,64 @@ function top3Card(){const wk=weekStart(),id='top3-'+wk,r=DB[id]||{id,type:'top3'
  return panel('⭐ Top three this week',h('button',{class:'small',onclick:()=>edit('top3',r)},items.length?'Edit':'Set'),
   list(items,([n,t,d])=>h('div',{class:'row'+(d?' done':'')},h('input',{type:'checkbox',checked:d,'aria-label':'Complete '+t,onchange:()=>{if(!d)celebrate();put({...r,['d'+n]:!d})}}),h('span',{class:'t grow'},t)),'Choose the three things that would make this week a success.'))}
 
+/* ---------- the phone: apps inside the Archive ---------- */
+const TITLES=['Fresh start','Finding rhythm','Building','On the rise','Steady hands','Thorough stability','Unstoppable'];
+function life(){const td=today(),w0=addDays(td,-6),inW=d=>d&&d>=w0&&d<=td,hb=all('habit'),c=x=>Math.max(0,Math.min(100,Math.round(x)));
+ const checks=hb.reduce((n,x)=>n+Object.keys(x.log||{}).length,0),weekChecks=hb.reduce((n,x)=>n+Object.keys(x.log||{}).filter(inW).length,0);
+ const writ=[...all('journal'),...all('reflection'),...all('gratitude')],writW=new Set(writ.filter(r=>inW(r.date)).map(r=>r.date)).size;
+ const mgDone=all('mgoal').filter(g=>g.status==='done').length,deps=all('saving').reduce((n,s)=>n+(s.deposits||[]).length,0);
+ const ms=all('goal').reduce((n,g)=>n+(g.milestones||[]).filter(m=>m.done).length,0),bought=all('want').filter(x=>x.bought).length,doneT=all('task').filter(t=>t.done).length;
+ const xp=doneT*10+checks*5+writ.length*5+mgDone*25+deps*10+bought*5+ms*15,lvl=Math.floor(Math.sqrt(xp/50))+1,cur=50*(lvl-1)**2,next=50*lvl**2;
+ const sv=all('saving'),gp=all('goal').map(progress).filter(p=>p.total),mk=all('mgoal').filter(g=>g.month===thisYm()),pur=[...gp.map(p=>p.pct),...(mk.length?[mk.filter(g=>g.status==='done').length/mk.length*100]:[])];
+ const study=all('log').filter(l=>l.area==='academic'&&inW(l.date)).reduce((n,x)=>n+Number(x.minutes||0),0),gr=new Set(all('gratitude').filter(r=>inW(r.date)).map(r=>r.date)).size;
+ return{xp,lvl,cur,next,title:TITLES[Math.min(lvl-1,TITLES.length-1)],
+  stats:[['💰','Money',sv.length?c(sv.reduce((n,s)=>n+savedPct(s),0)/sv.length):0],['💪','Health',hb.length?c(weekChecks/(hb.length*7)*100):0],['🧠','Mind',c(writW/7*50+Math.min(1,study/840)*50)],['🎯','Purpose',pur.length?c(pur.reduce((a,b)=>a+b,0)/pur.length):0],['😊','Joy',c(gr/7*100)]]}}
+const clock=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+setInterval(()=>{const e=document.querySelector('.clock');if(e)e.textContent=clock()},20000);
+let pApp=null,pAnim=false;const pTab={};
+const seg=(k,opts,def)=>h('div',{class:'seg',role:'tablist'},opts.map(([v,l])=>h('button',{role:'tab',class:(pTab[k]||def)===v?'on':'','aria-selected':(pTab[k]||def)===v,onclick:()=>{pTab[k]=v;render()}},l)));
+const noH1=a=>[].concat(a).flat().filter(e=>e&&e.tagName!=='H1');
+function vLife(){const L=life(),n=settings().name||'You';
+ return[h('div',{class:'bankcard char'},h('div',{class:'av'},(n[0]||'✨').toUpperCase()),h('div',{class:'grow'},h('b',null,n),h('div',null,'Level '+L.lvl+' · '+L.title),h('div',{class:'bar inv'},h('i',{style:'width:'+Math.round((L.xp-L.cur)/(L.next-L.cur)*100)+'%'})),h('small',null,L.xp+' XP · '+(L.next-L.xp)+' to level '+(L.lvl+1)))),
+  panel('Your stats',null,L.stats.map(([e,l,v])=>h('div',{class:'srow'},h('span',null,e+' '+l),h('div',{class:'bar'},h('i',{style:'width:'+v+'%'})),h('b',null,v)))),
+  panel("Today's quests",null,[...all('habit').filter(x=>!x.log?.[today()]).map(habitRow),...dueTasks().map(taskRow)].length?[...all('habit').filter(x=>!x.log?.[today()]).map(habitRow),...dueTasks().map(taskRow)]:empty('All quests done. Enjoy the day.')),
+  h('details',{class:'panel'},h('summary',null,'How the game works'),h('p',{class:'mute'},'You earn XP for what you really do: a finished task 10, a habit check-in 5, a journal, reflection or gratitude entry 5, a milestone 15, a monthly goal 25, a savings deposit 10, something bought from your wishlist 5. Level n needs 50 x (n-1)² XP. Stats are 0 to 100: Money is your average savings progress, Health is this week\'s habit check-ins, Mind is writing days plus study time (4 hours a day is full), Purpose is goal progress and this month\'s goals, Joy is gratitude days this week.'))]}
+function vWish(){const c=settings().currency||'₦',f=pTab.wish||'all',items=all('want').filter(x=>f==='all'||x.kind===f),P={High:0,Medium:1,Low:2},todo=items.filter(x=>!x.bought).sort((a,b)=>(P[a.priority]??1)-(P[b.priority]??1)),got=items.filter(x=>x.bought);
+ const row=r=>h('div',{class:'row'+(r.bought?' done':'')},h('input',{type:'checkbox',checked:!!r.bought,'aria-label':'Bought '+r.title,onchange:()=>{if(!r.bought)celebrate();put({...r,bought:!r.bought})}}),open(r,r.title,[r.kind,r.price&&c+Number(r.price).toLocaleString(),r.priority,r.where].filter(Boolean).join(' · ')));
+ return[seg('wish',[['all','All'],['Need','Needs'],['Want','Wants']],'all'),
+  h('div',{class:'bankcard'},h('small',null,'Still to get'),h('b',{class:'big'},c+Math.round(todo.reduce((n,x)=>n+Number(x.price||0),0)).toLocaleString()),h('small',null,todo.length+(todo.length===1?' item':' items'))),
+  panel('Shopping list',add('want'),list(todo,row,'Add what you need, want or plan to buy.')),got.length?panel('Got it',null,got.map(row)):null]}
+function vBank(){const c=settings().currency||'₦',sv=all('saving'),tot=sv.reduce((n,s)=>n+savedOf(s),0),tg=sv.reduce((n,s)=>n+Number(s.target||0),0);
+ return[h('div',{class:'bankcard'},h('small',null,(settings().name||'My')+' · Savings wallet'),h('b',{class:'big'},c+Math.round(tot).toLocaleString()),h('small',null,tg?'of '+c+Math.round(tg).toLocaleString()+' in targets':'Set a target to see progress')),...noH1(vSavings())]}
+const PAPPS={life:['🎮','Life','linear-gradient(135deg,var(--accent),var(--accent2))',vLife],goals:['🎯','Goals','var(--pink)',()=>[seg('goals',[['g','Goals'],['m','Monthly']],'g'),...(pTab.goals==='m'?noH1(vMonthly()):[top3Card(),...noH1(vGoals())])]],
+ vision:['🌸','Gallery','var(--lilac)',()=>noH1(vVision())],bank:['🏦','Bank','var(--sun)',vBank],
+ notes:['📓','Notes','var(--peach)',()=>[seg('notes',[['j','Journal'],['g','Gratitude'],['n','Notes']],'j'),...noH1(pTab.notes==='g'?vGratitude():pTab.notes==='n'?VIEWS.knowledge():vJournal())]],
+ wish:['🛍️','Wishlist','var(--mint)',vWish],habits:['🔥','Habits','var(--pink)',()=>noH1(vHabits())],calendar:['📅','Calendar','var(--sky)',()=>noH1(vCalendar())],
+ settings:['⚙️','Settings','var(--mute)',()=>noH1(vPrivacy())]};
+function vPhone(){const L=life(),s=settings(),old=document.querySelector('.appbody'),st=old?old.scrollTop:0,hb=all('habit'),left=hb.filter(x=>!x.log?.[today()]).length;
+ const launch=k=>{pApp=k;pAnim=true;render()},home=()=>{pApp=null;pAnim=false;render()};
+ const badge={goals:dueTasks().length,habits:left,wish:all('want').filter(x=>!x.bought).length};
+ const ico=(k,lab=true)=>{const a=PAPPS[k];return h('button',{class:'ico',onclick:()=>launch(k),'aria-label':a[1]},h('span',{class:'igw'},h('span',{class:'ig',style:'background:'+a[2]},a[0]),badge[k]?h('span',{class:'bdg'},badge[k]):null),lab&&h('small',null,a[1]))};
+ const pct=hb.length?Math.round((hb.length-left)/hb.length*100):100;
+ let body;
+ if(pApp){const a=PAPPS[pApp];body=h('div',{class:'app'+(pAnim?' slide':'')},h('div',{class:'apphead'},h('button',{class:'small ghost',onclick:home},'‹ Home'),h('h2',null,a[0]+' '+a[1])),h('div',{class:'appbody'},noH1(a[3]())));pAnim=false}
+ else body=h('div',{class:'home'},
+  h('button',{class:'pw',onclick:()=>launch('life'),'aria-label':'Open Life'},h('div',{class:'av'},(s.name||'✨')[0].toUpperCase()),h('div',{class:'grow'},h('b',null,(s.name||'You')+' · Level '+L.lvl),h('small',null,L.title),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((L.xp-L.cur)/(L.next-L.cur)*100)+'%'})),h('div',{class:'mini'},L.stats.map(([e,,v])=>h('span',null,e+' '+v))))),
+  h('div',{class:'igrid'},['goals','vision','bank','notes','wish','habits','calendar','settings'].map(k=>ico(k)),h('button',{class:'ico',onclick:()=>{location.hash='#today'},'aria-label':'Full Archive'},h('span',{class:'igw'},h('span',{class:'ig',style:'background:var(--card);border:2px solid var(--line)'},'🗄️')),h('small',null,'Archive'))),
+  h('div',{class:'dock'},['life','goals','bank','notes'].map(k=>ico(k,false))));
+ const e=h('div',{class:'phonestage'},h('div',{class:'phone'},h('i',{class:'notch'}),h('div',{class:'screen'},h('div',{class:'sbar'},h('span',null,h('b',{class:'clock'},clock()),' · Lagos'),h('span',null,'🔋 '+pct+'%')),body,h('button',{class:'homebar','aria-label':'Home',onclick:home}))));
+ if(st)requestAnimationFrame(()=>{const b=document.querySelector('.appbody');if(b)b.scrollTop=st});
+ try{const k='ia-level',p=Number(localStorage.getItem(k)||0);if(L.lvl>p){localStorage.setItem(k,L.lvl);if(p)setTimeout(()=>{celebrate();const t=$('#toast');if(t)t.textContent='Level up! You are now level '+L.lvl+' 🎉'},300)}}catch{}
+ return e}
+
 /* ---------- shell ---------- */
-const VIEWS={today:vToday,goals:vGoals,areas:vAreas,habits:vHabits,calendar:vCalendar,journal:vJournal,knowledge:vSimple('Knowledge hub','note','Collect notes and tie them to areas and goals.'),library:vSimple('Personal library','book','Add a book, article or course.'),reviews:vReviews,monthly:vMonthly,vision:vVision,gratitude:vGratitude,savings:vSavings,privacy:vPrivacy,search:vSearch,
+const VIEWS={phone:vPhone,today:vToday,goals:vGoals,areas:vAreas,habits:vHabits,calendar:vCalendar,journal:vJournal,knowledge:vSimple('Knowledge hub','note','Collect notes and tie them to areas and goals.'),library:vSimple('Personal library','book','Add a book, article or course.'),reviews:vReviews,monthly:vMonthly,vision:vVision,gratitude:vGratitude,savings:vSavings,privacy:vPrivacy,search:vSearch,
  more:()=>[h('h1',null,'More'),panel('Shelves',null,MORE.map(([k,l])=>h('div',{class:'row'},h('a',{href:'#'+k,class:'grow',style:'color:inherit'},l))))]};
-const MORE=[['monthly','Monthly goals'],['vision','Vision board'],['savings','Savings planner'],['gratitude','Gratitude'],['habits','Habits and streaks'],['calendar','Calendar and reminders'],['journal','Journal'],['knowledge','Knowledge hub'],['library','Personal library'],['reviews','Reviews'],['privacy','Privacy and account']];
-const NAV=[['today','Command centre'],['goals','Goals and projects'],['areas','Areas of life'],...MORE];
-const route=()=>{const r=location.hash.slice(1);return Object.hasOwn(VIEWS,r)||(r.startsWith('area-')&&Object.hasOwn(AREA,r.slice(5)))?r:'today'};
+const MORE=[['phone','Phone home screen'],['monthly','Monthly goals'],['vision','Vision board'],['savings','Savings planner'],['gratitude','Gratitude'],['habits','Habits and streaks'],['calendar','Calendar and reminders'],['journal','Journal'],['knowledge','Knowledge hub'],['library','Personal library'],['reviews','Reviews'],['privacy','Privacy and account']];
+const NAV=[['phone','Phone'],['today','Command centre'],['goals','Goals and projects'],['areas','Areas of life'],...MORE];
+const route=()=>{const r=location.hash.slice(1);return r===''?'phone':Object.hasOwn(VIEWS,r)||(r.startsWith('area-')&&Object.hasOwn(AREA,r.slice(5)))?r:'today'};
 let shown='';
-function render(){if(!entered)return;document.documentElement.dataset.theme=settings().theme||'ashabi';const r=route(),main=$('#main'),view=query?'search':r;
+function render(){if(!entered)return;document.documentElement.dataset.theme=settings().theme||'ashabi';const r=route(),main=$('#main'),view=query?'search':r;document.body.classList.toggle('phonemode',view==='phone');
  for(const a of document.querySelectorAll('[data-nav]')){const k=a.dataset.nav;a.classList.toggle('on',k===r||(k==='areas'&&r.startsWith('area-'))||(k==='more'&&MORE.some(m=>m[0]===r&&r!=='habits')))}
  $('#status').textContent=saveError||(!ready?'Loading your records…':'');
  if(view==='privacy'&&shown==='privacy'&&main.contains(document.activeElement)&&/text/.test(document.activeElement.type))return;
@@ -296,7 +347,7 @@ function enter(){entered=true;const link=([k,l],tab)=>h('a',{href:'#'+k,'data-na
   h('nav',{class:'tabs'},[['today','Today'],['goals','Goals'],['areas','Areas'],['habits','Habits'],['more','More']].map(x=>link(x,true))));
  render()}
 /* ---------- sign-in and storage ---------- */
-const VERSION='7';
+const VERSION='8';
 function gate(msg,...body){$('#app').replaceChildren(h('div',{class:'gate'},h('div',{class:'rule'}),h('h1',null,'The Inner Archive'),h('p',{class:'lede',role:'status'},msg),body,h('div',{class:'rule'}),h('small',{class:'mute'},'Version '+VERSION)))}
 const note=()=>h('p',{id:'authMsg',class:'mute',role:'alert'});
 const say=t=>{const e=$('#authMsg');if(e)e.textContent=t};
